@@ -60,7 +60,7 @@ export default function Home() {
 
   // ✅ Fetch TODAY
   const fetchToday = async () => {
-    const res = await fetch("http://localhost:8080/today");
+    const res = await fetch("https://egg-fertility.onrender.com/today");
     const data = await res.json();
     setToday(data);
   };
@@ -68,7 +68,7 @@ export default function Home() {
   // ✅ Fetch specific date
   const fetchByDate = async () => {
     const res = await fetch(
-      `http://localhost:8080/bydate?date=${selectedDate}`
+      `https://egg-fertility.onrender.com/bydate?date=${selectedDate}`
     );
     const data = await res.json();
     setDateData(data);
@@ -79,7 +79,7 @@ export default function Home() {
     if (!fromDate) return;
 
     const res = await fetch(
-      `http://localhost:8080/range?from=${fromDate}`
+      `https://egg-fertility.onrender.com/range?from=${fromDate}`
     );
     const data = await res.json();
 
