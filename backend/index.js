@@ -115,25 +115,47 @@ app.get("/range", async (req, res) => {
 });
 
 app.post("/update", async (req, res) => {
-    const { address } = req.body
+    const {
+        date,
+        fertile_count = 0,
+        infertile_count = 0
+    } = req.body;
 
     try {
-        if (!address || typeof address !== "string") {
-            return res.status(400).json({ result: null })
+        if (!date) {
+            return res.status(400).json({ result: null, message: "Date required" });
         }
 
-        const user = await DayData.findOne({ date: address }).lean()
+        const parsedDate = new Date(date);
+        parsedDate.setHours(0, 0, 0, 0); // 🔥 important (same day match)
 
-        if (user) {
-            return res.json({ result: true })
+        // 1️⃣ Find existing record
+        let existing = await DayData.findOne({ date: parsedDate });
+
+        if (existing) {
+            // 2️⃣ Add new values
+            existing.fertile_no += fertile_count;
+            existing.infertile_no += infertile_count;
+
+            // 3️⃣ Save
+            await existing.save();
+
+            return res.json({ result: true, data: existing });
         }
 
-        return res.json({ result: false })
+        // 🆕 If no record exists → create new
+        const newData = await DayData.create({
+            date: parsedDate,
+            fertile_no: fertile_count,
+            infertile_no: infertile_count
+        });
+
+        return res.json({ result: true, data: newData });
 
     } catch (error) {
-        console.error("Error checking address:", error)
-        return res.status(500).json({ result: null })
+        console.error("Update error:", error);
+        return res.status(500).json({ result: null });
     }
-})
+});
 
 app.listen(PORT, () => console.log(`Server running on ${PORT}`))
